@@ -1,0 +1,18 @@
+2026-02-22 18:08:24,686 [INFO] Running anomaly detection on data/processed/format_a_sequences.json
+2026-02-22 18:08:26,335 [WARNING] ALERT: 6 anomalies detected out of 15 sequences
+2026-02-22 18:08:26,336 [WARNING]   Resource_Exhaustion: 3
+2026-02-22 18:08:26,337 [WARNING]   Data_Drift: 3
+2026-02-22 18:08:26,337 [CRITICAL] ============================================================
+2026-02-22 18:08:26,338 [CRITICAL] CRITICAL: 3 Resource_Exhaustion/System_Crash detected!
+2026-02-22 18:08:26,338 [CRITICAL] Action required: AutoMend Trigger Engine should initiate remediation
+2026-02-22 18:08:26,339 [CRITICAL] ============================================================
+2026-02-22 18:08:26,573 [ERROR] Failed to send email: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 6a1803df08f44-8997c6bba49sm59611556d6.15 - gsmtp')
+2026-02-22 18:14:48,477 [INFO] Running anomaly detection on data/processed/format_a_sequences.json
+2026-02-22 18:14:48,558 [WARNING] ALERT: 6 anomalies detected out of 15 sequences
+2026-02-22 18:14:48,559 [WARNING]   Resource_Exhaustion: 3
+2026-02-22 18:14:48,559 [WARNING]   Data_Drift: 3
+2026-02-22 18:14:48,560 [CRITICAL] ============================================================
+2026-02-22 18:14:48,560 [CRITICAL] CRITICAL: 3 Resource_Exhaustion/System_Crash detected!
+2026-02-22 18:14:48,561 [CRITICAL] Action required: AutoMend Trigger Engine should initiate remediation
+2026-02-22 18:14:48,561 [CRITICAL] ============================================================
+2026-02-22 18:14:49,350 [INFO] Alert email sent to sanjanatmenon@gmail.com

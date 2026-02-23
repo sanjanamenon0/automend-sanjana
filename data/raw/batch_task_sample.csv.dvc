@@ -1,0 +1,6 @@
+outs:
+- md5: 2b898bc14a7580116a9a71d8c097b61d
+  size: 5668
+  isexec: true
+  hash: md5
+  path: batch_task_sample.csv

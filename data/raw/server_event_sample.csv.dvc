@@ -1,0 +1,6 @@
+outs:
+- md5: 2398902bb51437aa62ca44159c81a2b5
+  size: 3431
+  isexec: true
+  hash: md5
+  path: server_event_sample.csv

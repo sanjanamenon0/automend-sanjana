@@ -1,0 +1,6 @@
+outs:
+- md5: c6472a121d67c6ad610e281c621eabc2
+  size: 10029
+  isexec: true
+  hash: md5
+  path: server_usage_sample.csv

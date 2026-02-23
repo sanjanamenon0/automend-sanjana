@@ -13,7 +13,7 @@ This pipeline processes the **Alibaba Cluster Trace 2017** dataset to produce **
 | 3 | Network_Failure | Infrastructure failure event |
 | 4 | Data_Drift | Anomalous job behavior |
 
-**Output Format A:**
+**Output**
 ```json
 {"sequence_ids": [102, 207, 300], "label": 1}
 ```

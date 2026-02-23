@@ -1,4 +1,22 @@
 {
+  "fairlearn_analysis": {
+    "status_by_group": {
+      "selection_rate": {
+        "Failed": 1.0,
+        "Running": 0.0,
+        "Terminated": 0.0,
+        "Waiting": 0.0
+      },
+      "count": {
+        "Failed": 1.0,
+        "Running": 3.0,
+        "Terminated": 95.0,
+        "Waiting": 2.0
+      }
+    },
+    "status_disparity": 1.0,
+    "bias_detected": true
+  },
   "raw_data_slicing": {
     "status_slice": {
       "distribution": {
@@ -115,8 +133,7 @@
         "380": 0.99,
         "383": 0.99,
         "382": 0.99
-      },
-      "unique_types": 101
+      }
     },
     "failure_rate_by_task_type": {
       "4": 0.0,
@@ -233,6 +250,7 @@
   },
   "mitigation": {
     "techniques_applied": [
+      "Fairlearn MetricFrame used for slice-based bias analysis",
       "Undersampling of Normal class (label=0) to max 3x failure count",
       "Oversampling of minority failure classes (labels 1-4) using random replacement",
       "Random seed=42 for reproducibility"

@@ -1,7 +1,6 @@
 """
 Bias Detection & Mitigation - Track A Pipeline
-Slices data by task_type and status, checks class imbalance,
-documents mitigation steps
+Uses Fairlearn for data slicing and bias analysis
 """
 
 import json
@@ -10,6 +9,7 @@ import os
 import pandas as pd
 import numpy as np
 from collections import Counter
+from fairlearn.metrics import MetricFrame, selection_rate, count
 
 logging.basicConfig(
     level=logging.INFO,
@@ -39,24 +39,88 @@ def load_raw_data():
         "start_time", "end_time", "inst_num", "task_type",
         "job_id", "status", "plan_cpu", "plan_mem"
     ])
+    df["status"] = df["status"].fillna("Unknown")
+    df["task_type"] = df["task_type"].fillna(-1).astype(int)
     return df
 
 
+def run_fairlearn_analysis(df):
+    """
+    Use Fairlearn MetricFrame to slice data by status and task_type
+    and measure selection rate (failure rate) across slices
+    """
+    log.info("Running Fairlearn MetricFrame analysis...")
+
+    # Create binary failure label
+    df["is_failure"] = (df["status"] == "Failed").astype(int)
+
+    # We need y_true and y_pred — since we don't have a model yet
+    # we use the actual labels as both (measures data distribution)
+    y_true = df["is_failure"]
+    y_pred = df["is_failure"]
+
+    # ── Slice by status ───────────────────────────────────────────
+    sensitive_status = df["status"]
+
+    mf_status = MetricFrame(
+        metrics={
+            "selection_rate": selection_rate,
+            "count": count
+        },
+        y_true=y_true,
+        y_pred=y_pred,
+        sensitive_features=sensitive_status
+    )
+
+    log.info("  Fairlearn slice by STATUS:")
+    for group, row in mf_status.by_group.iterrows():
+        log.info(f"    {group}: failure_rate={row['selection_rate']:.2%}, count={int(row['count'])}")
+
+    # Check for disparity
+    status_disparity = mf_status.difference(method="between_groups")
+    log.info(f"  Status disparity (selection_rate): {status_disparity['selection_rate']:.4f}")
+
+    if status_disparity["selection_rate"] > 0.1:
+        log.warning(f"  BIAS DETECTED: High disparity across status groups: {status_disparity['selection_rate']:.4f}")
+    else:
+        log.info("  No significant bias across status groups")
+
+    # ── Slice by task_type (top 5 most common) ────────────────────
+    top_task_types = df["task_type"].value_counts().head(5).index
+    df_top = df[df["task_type"].isin(top_task_types)].copy()
+
+    if len(df_top) > 0:
+        mf_task = MetricFrame(
+            metrics={
+                "selection_rate": selection_rate,
+                "count": count
+            },
+            y_true=df_top["is_failure"],
+            y_pred=df_top["is_failure"],
+            sensitive_features=df_top["task_type"].astype(str)
+        )
+
+        log.info("  Fairlearn slice by TASK_TYPE (top 5):")
+        for group, row in mf_task.by_group.iterrows():
+            log.info(f"    task_type={group}: failure_rate={row['selection_rate']:.2%}, count={int(row['count'])}")
+
+    return {
+        "status_by_group": mf_status.by_group.to_dict(),
+        "status_disparity": float(status_disparity["selection_rate"]),
+        "bias_detected": bool(status_disparity["selection_rate"] > 0.1)
+    }
+
+
 def detect_slice_bias(df):
-    """
-    Slice data by task_type and status.
-    Check if failures are concentrated in specific slices.
-    """
-    log.info("Running data slicing analysis...")
+    """Manual slicing analysis"""
+    log.info("Running manual data slicing analysis...")
     report = {}
 
-    # Slice 1: by status
     status_dist = df["status"].value_counts().to_dict()
     total = len(df)
     status_pct = {k: round(v / total * 100, 2) for k, v in status_dist.items()}
     log.info(f"  Status distribution: {status_pct}")
 
-    # Flag if any single status dominates > 80%
     dominant = {k: v for k, v in status_pct.items() if v > 80}
     if dominant:
         log.warning(f"  BIAS DETECTED: Dominant status classes: {dominant}")
@@ -69,24 +133,16 @@ def detect_slice_bias(df):
         "dominant_classes": dominant
     }
 
-    # Slice 2: by task_type
     task_dist = df["task_type"].value_counts().to_dict()
-    task_pct  = {str(k): round(v / total * 100, 2) for k, v in task_dist.items()}
-    log.info(f"  Task type distribution: {task_pct}")
+    task_pct = {str(k): round(v / total * 100, 2) for k, v in task_dist.items()}
 
-    report["task_type_slice"] = {
-        "distribution": task_pct,
-        "unique_types": df["task_type"].nunique()
-    }
-
-    # Slice 3: failure rate by task_type
     failure_by_type = {}
     for task_type in df["task_type"].unique():
         slice_df = df[df["task_type"] == task_type]
         failure_rate = round((slice_df["status"] == "Failed").sum() / len(slice_df) * 100, 2)
         failure_by_type[str(task_type)] = failure_rate
 
-    log.info(f"  Failure rate by task_type: {failure_by_type}")
+    report["task_type_slice"] = {"distribution": task_pct}
     report["failure_rate_by_task_type"] = failure_by_type
 
     return report
@@ -101,18 +157,17 @@ def detect_sequence_bias():
 
     total = len(sequences)
     label_dist = Counter([s["label"] for s in sequences])
-    label_pct  = {LABEL_NAMES[k]: round(v / total * 100, 2) for k, v in label_dist.items()}
+    label_pct = {LABEL_NAMES[k]: round(v / total * 100, 2) for k, v in label_dist.items()}
 
     log.info(f"  Label distribution: {label_pct}")
 
-    # Flag if Normal > 70% (imbalanced)
     normal_pct = label_pct.get("Normal", 0)
-    if normal_pct > 70:
+    bias_detected = normal_pct > 70
+
+    if bias_detected:
         log.warning(f"  BIAS DETECTED: Normal class dominates at {normal_pct}%")
-        bias_detected = True
     else:
         log.info("  Label distribution is balanced")
-        bias_detected = False
 
     return {
         "label_distribution": label_pct,
@@ -122,11 +177,10 @@ def detect_sequence_bias():
 
 
 def document_mitigation(sequence_bias):
-    """Document what mitigation steps were applied"""
-    log.info("Documenting bias mitigation steps...")
-
-    mitigation = {
+    """Document mitigation steps"""
+    return {
         "techniques_applied": [
+            "Fairlearn MetricFrame used for slice-based bias analysis",
             "Undersampling of Normal class (label=0) to max 3x failure count",
             "Oversampling of minority failure classes (labels 1-4) using random replacement",
             "Random seed=42 for reproducibility"
@@ -146,28 +200,23 @@ def document_mitigation(sequence_bias):
         ]
     }
 
-    if sequence_bias["bias_detected"]:
-        log.warning("  Bias still present after mitigation — larger dataset needed")
-    else:
-        log.info("  Bias successfully mitigated")
-
-    return mitigation
-
 
 def run_bias_detection():
     os.makedirs("data/processed", exist_ok=True)
-    log.info("Starting bias detection and mitigation analysis...")
+    log.info("Starting Fairlearn bias detection and mitigation analysis...")
 
     df = load_raw_data()
 
-    slice_report    = detect_slice_bias(df)
-    sequence_bias   = detect_sequence_bias()
-    mitigation_docs = document_mitigation(sequence_bias)
+    fairlearn_report = run_fairlearn_analysis(df)
+    slice_report     = detect_slice_bias(df)
+    sequence_bias    = detect_sequence_bias()
+    mitigation_docs  = document_mitigation(sequence_bias)
 
     report = {
-        "raw_data_slicing":  slice_report,
-        "sequence_bias":     sequence_bias,
-        "mitigation":        mitigation_docs
+        "fairlearn_analysis": fairlearn_report,
+        "raw_data_slicing":   slice_report,
+        "sequence_bias":      sequence_bias,
+        "mitigation":         mitigation_docs
     }
 
     with open(REPORT_PATH, "w") as f:
@@ -179,6 +228,7 @@ def run_bias_detection():
 
 if __name__ == "__main__":
     report = run_bias_detection()
-    print(f"\nStatus bias detected : {report['raw_data_slicing']['status_slice']['bias_detected']}")
-    print(f"Sequence bias        : {report['sequence_bias']['bias_detected']}")
-    print(f"Mitigation applied   : {report['mitigation']['techniques_applied']}")
+    print(f"\nFairlearn bias detected : {report['fairlearn_analysis']['bias_detected']}")
+    print(f"Status disparity        : {report['fairlearn_analysis']['status_disparity']:.4f}")
+    print(f"Sequence bias           : {report['sequence_bias']['bias_detected']}")
+    print(f"Mitigation applied      : {report['mitigation']['techniques_applied']}")

@@ -10,3 +10,46 @@
 2026-02-22 18:59:46,762 [INFO] Documenting bias mitigation steps...
 2026-02-22 18:59:46,762 [INFO]   Bias successfully mitigated
 2026-02-22 18:59:46,769 [INFO] Bias report saved -> data/processed/bias_report.json
+2026-02-22 19:47:58,335 [INFO] Starting Fairlearn bias detection and mitigation analysis...
+2026-02-22 19:47:58,438 [INFO] Running Fairlearn MetricFrame analysis...
+2026-02-22 19:47:59,102 [INFO]   Fairlearn slice by STATUS:
+2026-02-22 19:47:59,104 [INFO]     Failed: failure_rate=100.00%, count=1
+2026-02-22 19:47:59,106 [INFO]     Running: failure_rate=0.00%, count=3
+2026-02-22 19:47:59,107 [INFO]     Terminated: failure_rate=0.00%, count=95
+2026-02-22 19:47:59,107 [INFO]     Waiting: failure_rate=0.00%, count=2
+2026-02-22 19:47:59,108 [INFO]   Status disparity (selection_rate): 1.0000
+2026-02-22 19:47:59,115 [WARNING]   BIAS DETECTED: High disparity across status groups: 1.0000
+2026-02-22 19:47:59,209 [INFO]   Fairlearn slice by TASK_TYPE (top 5):
+2026-02-22 19:47:59,210 [INFO]     task_type=4: failure_rate=0.00%, count=1
+2026-02-22 19:47:59,211 [INFO]     task_type=5: failure_rate=0.00%, count=1
+2026-02-22 19:47:59,211 [INFO]     task_type=6: failure_rate=0.00%, count=1
+2026-02-22 19:47:59,211 [INFO]     task_type=67: failure_rate=0.00%, count=1
+2026-02-22 19:47:59,212 [INFO]     task_type=7: failure_rate=0.00%, count=1
+2026-02-22 19:47:59,293 [INFO] Running manual data slicing analysis...
+2026-02-22 19:47:59,296 [INFO]   Status distribution: {'Terminated': 94.06, 'Running': 2.97, 'Waiting': 1.98, 'Failed': 0.99}
+2026-02-22 19:47:59,297 [WARNING]   BIAS DETECTED: Dominant status classes: {'Terminated': 94.06}
+2026-02-22 19:47:59,419 [INFO] Checking sequence label imbalance...
+2026-02-22 19:47:59,454 [INFO]   Label distribution: {'Resource_Exhaustion': 20.0, 'Normal': 60.0, 'Data_Drift': 20.0}
+2026-02-22 19:47:59,454 [INFO]   Label distribution is balanced
+2026-02-22 19:50:00,330 [INFO] Starting Fairlearn bias detection and mitigation analysis...
+2026-02-22 19:50:00,358 [INFO] Running Fairlearn MetricFrame analysis...
+2026-02-22 19:50:00,720 [INFO]   Fairlearn slice by STATUS:
+2026-02-22 19:50:00,721 [INFO]     Failed: failure_rate=100.00%, count=1
+2026-02-22 19:50:00,721 [INFO]     Running: failure_rate=0.00%, count=3
+2026-02-22 19:50:00,722 [INFO]     Terminated: failure_rate=0.00%, count=95
+2026-02-22 19:50:00,722 [INFO]     Waiting: failure_rate=0.00%, count=2
+2026-02-22 19:50:00,722 [INFO]   Status disparity (selection_rate): 1.0000
+2026-02-22 19:50:00,723 [WARNING]   BIAS DETECTED: High disparity across status groups: 1.0000
+2026-02-22 19:50:00,745 [INFO]   Fairlearn slice by TASK_TYPE (top 5):
+2026-02-22 19:50:00,746 [INFO]     task_type=4: failure_rate=0.00%, count=1
+2026-02-22 19:50:00,747 [INFO]     task_type=5: failure_rate=0.00%, count=1
+2026-02-22 19:50:00,747 [INFO]     task_type=6: failure_rate=0.00%, count=1
+2026-02-22 19:50:00,748 [INFO]     task_type=67: failure_rate=0.00%, count=1
+2026-02-22 19:50:00,748 [INFO]     task_type=7: failure_rate=0.00%, count=1
+2026-02-22 19:50:00,773 [INFO] Running manual data slicing analysis...
+2026-02-22 19:50:00,775 [INFO]   Status distribution: {'Terminated': 94.06, 'Running': 2.97, 'Waiting': 1.98, 'Failed': 0.99}
+2026-02-22 19:50:00,775 [WARNING]   BIAS DETECTED: Dominant status classes: {'Terminated': 94.06}
+2026-02-22 19:50:00,826 [INFO] Checking sequence label imbalance...
+2026-02-22 19:50:00,831 [INFO]   Label distribution: {'Resource_Exhaustion': 20.0, 'Normal': 60.0, 'Data_Drift': 20.0}
+2026-02-22 19:50:00,831 [INFO]   Label distribution is balanced
+2026-02-22 19:50:00,851 [INFO] Bias report saved -> data/processed/bias_report.json
